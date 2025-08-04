@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: AGPL-3.0-only
- * global-error.tsx
+ * error.tsx
  * Copyright (C) 2025 Nextify Limited
  *
  * This program is free software: you can redistribute it and/or modify
@@ -20,17 +20,32 @@
 
 'use client'
 
+import { useEffect } from 'react'
+import { usePostHog } from 'posthog-js/react'
 import ErrorBoundary from "../../../web/components/ui/error"
 
 
-export default function GlobalError({
-                                        error,
-                                    }: {
+// biome-ignore lint/suspicious/noShadowRestrictedNames: Next.js error page convention
+export default function Error({
+                                  error,
+                              }: {
     error: Error & { digest?: string }
 }) {
+    const posthog = usePostHog()
+
+    useEffect(() => {
+        if (posthog) {
+            posthog.captureException(error, {
+                source: 'nextjs-error-page',
+                digest: error.digest,
+            })
+        }
+    }, [error, posthog])
+
     return (
         <ErrorBoundary
             description="Sorry, something went wrong with the application."
+            className="min-h-svh"
             error={error}
         />
     )

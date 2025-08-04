@@ -28,7 +28,6 @@ import Navbar from '@/components/marketing/nav'
 import Pricing from '@/components/marketing/price'
 import { initAuth } from '@libra/auth/auth-server'
 import { headers } from 'next/headers'
-import posthog from 'posthog-js'
 
 export default async function Home() {
   // Check authentication status on server side
